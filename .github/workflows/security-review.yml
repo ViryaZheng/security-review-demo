@@ -1,0 +1,23 @@
+name: Security Review
+on: pull_request
+permissions:
+  contents: read
+  pull-requests: write
+concurrency:
+  group: security-review-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  review:
+    if: github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
+      - uses: ViryaZheng/security-review@v0.1.0
+        with:
+          api-key: ${{ secrets.SECURITY_REVIEW_API_KEY }}
+          base-url: ${{ vars.SECURITY_REVIEW_BASE_URL }}
+          model: ${{ vars.SECURITY_REVIEW_MODEL }}
