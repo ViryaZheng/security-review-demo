@@ -10,8 +10,9 @@ def fetch_order_by_id(db, order_id: str):
         (order_id,),
     ).fetchone()
 
-def update_order_shipping(db, order_id: str, new_address: str):
-    db.execute(
-        'UPDATE orders SET shipping_address = ? WHERE id = ?',
-        (new_address, order_id),
+def update_order_shipping(db, order_id: str, owner_id: str, new_address: str):
+    cur = db.execute(
+        'UPDATE orders SET shipping_address = ? WHERE id = ? AND owner_id = ?',
+        (new_address, order_id, owner_id),
     )
+    return cur.rowcount
